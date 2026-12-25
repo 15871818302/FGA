@@ -76,6 +76,13 @@ android {
                 abiFilters.add("arm64-v8a")
             }
         }
+        create("kumap") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".kumap"
+            matchingFallbacks += "release"
+            // Sign the finished APK outside Gradle with tools/package-kumap.sh.
+            signingConfig = null
+        }
     }
     lint {
         abortOnError = false
