@@ -2,6 +2,7 @@ package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
+import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
 
@@ -32,10 +33,25 @@ class SkillLevelReader @Inject constructor(api: IFgoAutomataApi) : IFgoAutomataA
         val hasFormBar = images[Images.SkillFormChange] in locations.skill.formChangeButtonRegion
         val region = locations.skill.skillLevelRegion(skillNumber, hasFormBar)
 
-        return parseSkillLevel(region.detectText(upscale = true))
+        val level = parseSkillLevel(region.detectText(upscale = true))
+        if (level != SkillLevel.Unreadable || locations.skill.gameServer !is GameServer.Cn) {
+            return level
+        }
+
+        // The same CN level can read as "4 S/10" or "Sh S10" depending on the slot.
+        // Thinner strokes separate the slash from the 1 on 720p MediaProjection frames.
+        val label = region.detectText(upscale = true, threshold = CN_RECHECK_THRESHOLD).trim()
+        val fraction = completeLevel.find(label)?.groupValues?.get(1) ?: return SkillLevel.Unreadable
+
+        // A numeric crop by itself can misread 1/10 as 4/10. Require the full fraction to agree.
+        val digits = locations.skill.cnSkillLevelDigitsRegion(skillNumber, hasFormBar)
+        val numericText = digits.detectText(upscale = true, threshold = CN_RECHECK_THRESHOLD).trim()
+        return if (numericText == fraction) parseSkillLevel(fraction) else SkillLevel.Unreadable
     }
 }
 
+private const val CN_RECHECK_THRESHOLD = 0.3
+private val completeLevel = Regex("""(?:^|\s)((?:[1-9]|10)/10)$""")
 private val levelBeforeSlash = Regex("""(\d+)\s*/""")
 
 /**

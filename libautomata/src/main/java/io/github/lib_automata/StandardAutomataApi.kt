@@ -43,7 +43,7 @@ class StandardAutomataApi @Inject constructor(
 
     override fun Region.isBlack() = imageMatcher.isBlack(this)
 
-    override fun Region.detectText(outlinedText: Boolean, upscale: Boolean): String {
+    override fun Region.detectText(outlinedText: Boolean, upscale: Boolean, threshold: Double): String {
         screenshotManager.getScreenshot()
             .crop(transform.toImage(this))
             /*
@@ -57,7 +57,7 @@ class StandardAutomataApi @Inject constructor(
                     it
                 }
             }
-            .use { it.threshold(0.5) }
+            .use { it.threshold(threshold) }
             .let {
                 if (outlinedText) {
                     it.use {

@@ -54,8 +54,9 @@ interface AutomataApi {
      * @param upscale enlarges the image 2x before OCR. This fixes misreads of small, bold text,
      * such as CN's skill levels, but can cause new ones elsewhere, so only use it where it was
      * tested to help.
+     * @param threshold grayscale cutoff from 0 to 1. Lower values thin dark strokes.
      */
-    fun Region.detectText(outlinedText: Boolean = false, upscale: Boolean = false): String
+    fun Region.detectText(outlinedText: Boolean = false, upscale: Boolean = false, threshold: Double = 0.5): String
 
     fun Map<Pattern, Region>.exists(
         timeout: Duration = Duration.ZERO,

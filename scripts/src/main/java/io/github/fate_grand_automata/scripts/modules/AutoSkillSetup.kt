@@ -31,14 +31,17 @@ class AutoSkillSetup @Inject constructor(
     }
 
     private fun readWithRetries(skillNumber: Int): SkillLevel {
-        var level = skillLevelReader.read(skillNumber)
+        // Keep both OCR crops on one frame, but take a new frame for each retry.
+        fun readLevel() = useSameSnapIn { skillLevelReader.read(skillNumber) }
+
+        var level = readLevel()
         repeat(2) {
             if (level != SkillLevel.Unreadable) {
                 return level
             }
 
             0.5.seconds.wait()
-            level = skillLevelReader.read(skillNumber)
+            level = readLevel()
         }
 
         return level

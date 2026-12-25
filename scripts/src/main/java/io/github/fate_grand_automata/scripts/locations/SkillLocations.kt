@@ -36,6 +36,13 @@ class SkillLocations @Inject constructor(scriptAreaTransforms: IScriptAreaTransf
         Region(-200, if (isWide) 545 else 585, 276, 56).xFromCenter() +
             Location(575 * (skillNumber - 1), if (hasFormBar) 32 else 0)
 
+    /** Exclude CN's 等级 prefix while keeping the right edge of the label. */
+    fun cnSkillLevelDigitsRegion(skillNumber: Int, hasFormBar: Boolean): Region {
+        val label = skillLevelRegion(skillNumber, hasFormBar)
+        val prefixWidth = 104
+        return label.copy(x = label.x + prefixWidth, width = label.width - prefixWidth)
+    }
+
     val insufficientMaterialsRegion = when (gameServer) {
         is GameServer.En -> when (isWide) {
             true -> Region(-498, 197, 446, 43).xFromCenter()
